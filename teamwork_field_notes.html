@@ -1,0 +1,2196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Field notes | How people program together</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10151d;
+        --panel: #171e29;
+        --panel2: #202b37;
+        --ink: #f4f4ec;
+        --muted: #aab7c6;
+        --line: #344151;
+        --mint: #a6e9ce;
+        --gold: #f7cd85;
+        --blue: #9ec5ff;
+        --rose: #f4a6af;
+        --shadow: 0 22px 70px #0003;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 76% 0%, #263b40 0%, transparent 39%),
+          var(--bg);
+        color: var(--ink);
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 4px;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      button {
+        border: 1px solid var(--line);
+        background: var(--panel2);
+        border-radius: 12px;
+        padding: 10px 16px;
+        transition:
+          background 0.18s,
+          transform 0.18s,
+          border-color 0.18s;
+      }
+      button:not(:disabled):hover {
+        border-color: var(--mint);
+        transform: translateY(-1px);
+      }
+      .shell {
+        max-width: 1530px;
+        margin: auto;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+      }
+      aside {
+        padding: 28px 18px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: auto;
+        border-right: 1px solid var(--line);
+        background: #121923dd;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 8px;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: var(--mint);
+        color: #16352d;
+        font-size: 23px;
+        font-weight: 900;
+      }
+      .brand strong {
+        display: block;
+        line-height: 1.2;
+        font-size: 15px;
+      }
+      .brand small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .navlabel {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        color: var(--muted);
+        padding: 0 8px;
+        margin-bottom: 5px;
+      }
+      .nav {
+        display: grid;
+        gap: 4px;
+      }
+      .nav button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        padding: 9px 10px;
+        background: transparent;
+        border-color: transparent;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.3;
+        width: 100%;
+      }
+      .nav button.active {
+        background: #a6e9ce16;
+        border-color: #a6e9ce50;
+        color: var(--ink);
+      }
+      .num {
+        font-size: 11px;
+        color: var(--muted);
+        width: 24px;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .nav button.active .num {
+        color: var(--mint);
+      }
+      .done {
+        margin-left: auto;
+        color: var(--mint);
+        font-size: 12px;
+      }
+      .asidefoot {
+        margin-top: auto;
+        padding: 10px 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .main {
+        padding: 24px clamp(22px, 4vw, 68px) 28px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .top {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .toplabel {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .progress {
+        flex: 1;
+        height: 6px;
+        border-radius: 8px;
+        background: #35434a;
+        max-width: 380px;
+        overflow: hidden;
+      }
+      .progress span {
+        display: block;
+        background: var(--mint);
+        height: 100%;
+        width: 0;
+        transition: width 0.3s;
+      }
+      .counter {
+        font-variant-numeric: tabular-nums;
+        color: var(--mint);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .slide {
+        min-height: 650px;
+        background: linear-gradient(145deg, #1b2430, #171e28 70%);
+        border: 1px solid #354351;
+        border-radius: 26px;
+        box-shadow: var(--shadow);
+        padding: clamp(24px, 4vw, 53px);
+        position: relative;
+        overflow: hidden;
+        animation: appear 0.25s ease;
+      }
+      .slide:before {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -170px;
+        top: -170px;
+        border: 1px solid #a6e9ce33;
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 32px #a6e9ce09,
+          0 0 0 64px #a6e9ce06;
+        pointer-events: none;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        font-weight: 750;
+        color: var(--mint);
+        margin-bottom: 10px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(36px, 5vw, 70px);
+        line-height: 1.04;
+        letter-spacing: -0.055em;
+        max-width: 850px;
+      }
+      h2 {
+        font-size: clamp(30px, 4vw, 49px);
+        line-height: 1.09;
+        letter-spacing: -0.038em;
+        max-width: 850px;
+      }
+      h3 {
+        font-size: 18px;
+        line-height: 1.25;
+        letter-spacing: -0.018em;
+      }
+      .lead {
+        font-size: clamp(17px, 1.65vw, 21px);
+        color: var(--muted);
+        margin: 14px 0 25px;
+        max-width: 820px;
+        line-height: 1.48;
+      }
+      .accent {
+        color: var(--mint);
+      }
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+      }
+      .grid.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .box {
+        border: 1px solid var(--line);
+        background: #10182080;
+        border-radius: 17px;
+        padding: 20px;
+        min-width: 0;
+      }
+      .box p {
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .box .big {
+        font-size: clamp(26px, 3.6vw, 42px);
+        line-height: 1.05;
+        font-weight: 750;
+        color: var(--mint);
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+      .box .icon {
+        display: block;
+        font-size: 27px;
+        margin-bottom: 8px;
+        color: var(--mint);
+      }
+      .tag {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--gold);
+        font-weight: 700;
+        display: inline-block;
+        margin-bottom: 7px;
+      }
+      .callout {
+        margin-top: 20px;
+        border-left: 3px solid var(--mint);
+        padding: 12px 16px;
+        background: #a6e9ce0b;
+        border-radius: 0 12px 12px 0;
+        color: var(--ink);
+        font-size: 15px;
+      }
+      .callout strong {
+        color: var(--mint);
+      }
+      .callout.warn {
+        border-color: var(--gold);
+        background: #f7cd850a;
+      }
+      .callout.warn strong {
+        color: var(--gold);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .node {
+        border: 1px solid var(--line);
+        background: #273543;
+        border-radius: 12px;
+        padding: 10px 13px;
+        font-weight: 650;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        text-align: center;
+      }
+      .node.on {
+        background: #a6e9ce;
+        color: #153c30;
+        border-color: var(--mint);
+      }
+      .node.gold {
+        background: #f7cd851e;
+        border-color: #f7cd8566;
+        color: var(--gold);
+      }
+      .arrow {
+        color: var(--muted);
+        font-size: 21px;
+      }
+      .interactive {
+        border: 1px solid #45665f;
+        background: #14272288;
+        border-radius: 17px;
+        padding: 19px;
+        margin-top: 18px;
+      }
+      .interactive h3 {
+        color: var(--mint);
+      }
+      .interactive p {
+        margin: 8px 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .primary {
+        background: var(--mint);
+        color: #173b31;
+        font-weight: 800;
+        border-color: var(--mint);
+      }
+      .secondary {
+        background: transparent;
+      }
+      .status {
+        min-height: 28px;
+        padding-top: 10px;
+        color: var(--ink);
+        font-size: 15px;
+      }
+      .stepflow {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 15px 0;
+      }
+      .stat {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--mint);
+        line-height: 1;
+      }
+      .barlist {
+        display: grid;
+        gap: 13px;
+        margin: 10px 0;
+      }
+      .barrow {
+        display: grid;
+        grid-template-columns: 145px 1fr 55px;
+        gap: 12px;
+        align-items: center;
+        font-size: 14px;
+      }
+      .track {
+        height: 13px;
+        background: #303c49;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        background: var(--mint);
+        border-radius: 5px;
+        min-width: 3px;
+      }
+      .fill.gold {
+        background: var(--gold);
+      }
+      .fill.blue {
+        background: var(--blue);
+      }
+      .fill.rose {
+        background: var(--rose);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .matrix {
+        border-collapse: separate;
+        border-spacing: 4px;
+        width: 100%;
+        table-layout: fixed;
+        font-size: 13px;
+      }
+      .matrix caption {
+        text-align: left;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .matrix td,
+      .matrix th {
+        text-align: center;
+        padding: 10px 4px;
+        border-radius: 7px;
+      }
+      .matrix th {
+        font-weight: 650;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .matrix td {
+        background: #273440;
+        font-size: 18px;
+        font-weight: 750;
+      }
+      .matrix td.hot {
+        background: #a6e9ce;
+        color: #14392d;
+      }
+      .matrix td.mid {
+        background: #a6e9ce40;
+        color: var(--mint);
+      }
+      .vizgrid {
+        display: grid;
+        grid-template-columns: repeat(18, minmax(0, 1fr));
+        gap: 3px;
+        max-width: 340px;
+        margin: 12px auto;
+      }
+      .vizgrid i {
+        aspect-ratio: 1;
+        background: #45505d;
+        border-radius: 2px;
+      }
+      .vizgrid i.kept {
+        background: var(--mint);
+      }
+      .vizgrid.filtered i:not(.kept) {
+        opacity: 0.12;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.03fr 0.97fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .dots {
+        display: grid;
+        grid-template-columns: repeat(9, 1fr);
+        gap: 7px;
+        margin: 15px 0;
+      }
+      .dot {
+        height: 27px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--blue);
+        display: grid;
+        place-items: center;
+        color: #152a42;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .dot.a {
+        background: var(--gold);
+        color: #4b3412;
+      }
+      .dot.c {
+        background: var(--mint);
+        color: #15392d;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .legend span:before {
+        content: "●";
+        margin-right: 6px;
+        color: var(--blue);
+      }
+      .legend .a:before {
+        color: var(--gold);
+      }
+      .legend .c:before {
+        color: var(--mint);
+      }
+      .cluster {
+        border-top: 3px solid var(--gold);
+      }
+      .cluster.b {
+        border-top-color: var(--blue);
+      }
+      .cluster.c {
+        border-top-color: var(--mint);
+      }
+      .metric {
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .metric:last-child {
+        border-bottom: 0;
+      }
+      .metric strong {
+        display: block;
+        font-size: 25px;
+        color: var(--ink);
+        letter-spacing: -0.03em;
+      }
+      .quote {
+        font-size: clamp(23px, 3vw, 36px);
+        line-height: 1.25;
+        letter-spacing: -0.03em;
+        margin: 20px 0;
+        color: var(--mint);
+        font-weight: 680;
+        max-width: 850px;
+      }
+      .quiz {
+        display: grid;
+        gap: 9px;
+        margin-top: 14px;
+      }
+      .quiz button {
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 12px 16px;
+      }
+      .quiz button.correct {
+        border-color: var(--mint);
+        background: #a6e9ce20;
+      }
+      .quiz button.wrong {
+        border-color: var(--rose);
+        background: #f4a6af12;
+      }
+      .letter {
+        font-size: 12px;
+        color: var(--muted);
+        width: 25px;
+        height: 25px;
+        border-radius: 7px;
+        background: #ffffff0d;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .feedback {
+        margin-top: 12px;
+        min-height: 50px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .foot button {
+        min-width: 112px;
+      }
+      .keyhint {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .mobile {
+        display: none;
+      }
+      .pill {
+        display: inline-block;
+        padding: 5px 11px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 5px 5px 0;
+      }
+      .heroart {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        align-items: stretch;
+      }
+      .heroart .box {
+        min-height: 140px;
+      }
+      .heroart .big {
+        font-size: 34px;
+      }
+      .compact {
+        margin-top: 12px;
+      }
+      .mini {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      .chip {
+        display: inline-block;
+        padding: 5px 9px;
+        background: #a6e9ce14;
+        border-radius: 7px;
+        color: var(--mint);
+        font-size: 13px;
+      }
+      .listtext {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .listtext div {
+        border-bottom: 1px solid var(--line);
+        padding: 7px 0;
+      }
+      .listtext div:last-child {
+        border: 0;
+      }
+      .listtext strong {
+        color: var(--mint);
+      }
+      .qnav {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .qnav button {
+        padding: 7px 12px;
+      }
+      .qnav .selected {
+        border-color: var(--mint);
+        color: var(--mint);
+      }
+      .gloss {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .gloss .box {
+        padding: 13px 16px;
+      }
+      .gloss p {
+        font-size: 14px;
+      }
+      .toggle {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .toggle .selected {
+        border-color: var(--mint);
+        color: var(--mint);
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @media (max-width: 1100px) {
+        .shell {
+          grid-template-columns: 220px minmax(0, 1fr);
+        }
+        .grid.three {
+          gap: 10px;
+        }
+        .box {
+          padding: 15px;
+        }
+        .slide {
+          min-height: 620px;
+        }
+      }
+      @media (max-width: 760px) {
+        .shell {
+          display: block;
+        }
+        .main {
+          padding: 16px 12px 20px;
+          gap: 12px;
+        }
+        aside {
+          display: none;
+          position: static;
+          height: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 16px;
+        }
+        aside.open {
+          display: flex;
+        }
+        .mobile {
+          display: inline-flex;
+          padding: 6px 11px;
+          font-size: 13px;
+        }
+        .toplabel {
+          display: none;
+        }
+        .slide {
+          min-height: 0;
+          border-radius: 18px;
+          padding: 24px 18px;
+        }
+        .grid,
+        .grid.three,
+        .heroart,
+        .split,
+        .gloss {
+          grid-template-columns: 1fr;
+        }
+        .heroart .box {
+          min-height: 0;
+        }
+        .barrow {
+          grid-template-columns: 102px 1fr 43px;
+          gap: 7px;
+          font-size: 12px;
+        }
+        .keyhint {
+          display: none;
+        }
+        .foot button {
+          min-width: 100px;
+        }
+        .matrix td,
+        .matrix th {
+          padding: 7px 2px;
+        }
+        .matrix th {
+          font-size: 10px;
+        }
+        .node {
+          font-size: 12px;
+          padding: 7px 10px;
+        }
+        .dots {
+          max-width: 330px;
+        }
+        .heroart {
+          margin-top: 14px;
+        }
+        .slide:before {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+          color: black;
+        }
+        .shell {
+          display: block;
+        }
+        aside,
+        .top,
+        .foot {
+          display: none;
+        }
+        .slide {
+          box-shadow: none;
+          min-height: auto;
+        }
+      }
+
+      :root {
+        color-scheme: light;
+        --bg: #f0e9dc;
+        --panel: #fffaf0;
+        --panel2: #f6efe2;
+        --ink: #292e29;
+        --muted: #5e6458;
+        --line: #d9d2c2;
+        --mint: #31674f;
+        --gold: #936323;
+        --blue: #6d93a6;
+        --rose: #b65e4b;
+        --shadow: 0 8px 35px #4c382411;
+      }
+      body {
+        background: #f0e9dc;
+        background-image: radial-gradient(#806b4a16 0.8px, transparent 0.8px);
+        background-size: 17px 17px;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      .shell {
+        max-width: 1600px;
+        grid-template-columns: 235px minmax(0, 1fr);
+      }
+      aside {
+        background: #e6dece;
+        border-right: 1px solid #d2c8b7;
+        padding: 25px 15px;
+        gap: 20px;
+      }
+      .brand {
+        align-items: center;
+      }
+      .logo {
+        background: #31674f;
+        color: #fff7df;
+        border-radius: 50% 50% 45% 45%;
+        font-family: Georgia, serif;
+        font-size: 29px;
+        font-weight: 400;
+        transform: rotate(-7deg);
+      }
+      .brand strong {
+        font-family: Georgia, serif;
+        font-size: 21px;
+        font-weight: normal;
+        letter-spacing: -0.025em;
+      }
+      .brand small {
+        font-size: 11px;
+      }
+      .navlabel {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+      }
+      .nav {
+        gap: 1px;
+      }
+      .nav button {
+        font-size: 12px;
+        padding: 7px 8px;
+        border-radius: 5px;
+        color: #5b6056;
+      }
+      .nav button.active {
+        background: #fff8e9;
+        border-color: #d2c8b7;
+        color: #254d3b;
+        box-shadow: 2px 2px 0 #d4c9b6;
+      }
+      .nav button .num {
+        font-family: Georgia, serif;
+        font-size: 13px;
+      }
+      .navchapter {
+        font-size: 10px;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: #81735e;
+        margin: 13px 8px 4px;
+        font-weight: 700;
+      }
+      .asidefoot {
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .main {
+        max-width: 1240px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 26px clamp(24px, 4vw, 62px) 28px;
+        gap: 16px;
+      }
+      .toplabel {
+        font-weight: 500;
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-size: 16px;
+      }
+      .progress {
+        background: #d7cbb8;
+        height: 4px;
+      }
+      .counter {
+        color: #41614e;
+        font-weight: 650;
+      }
+      .slide {
+        background: #fffaf0;
+        border: 1px solid #d8cebb;
+        border-radius: 7px;
+        box-shadow:
+          4px 5px 0 #d9cfbd,
+          8px 10px 0 #e2d9c9,
+          var(--shadow);
+        padding: clamp(24px, 3.4vw, 46px);
+        min-height: 630px;
+        overflow: visible;
+      }
+      .slide:before {
+        display: none;
+      }
+      .slide.cover {
+        background: #f8f0df;
+      }
+      .lessonhead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 30%;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 23px;
+        padding-bottom: 19px;
+        border-bottom: 1px solid var(--line);
+      }
+      .cover .lessonhead {
+        grid-template-columns: minmax(0, 1fr) 46%;
+        gap: 6px;
+        padding-bottom: 26px;
+      }
+      .eyebrow {
+        color: #956537;
+        letter-spacing: 0.15em;
+        font-size: 10px;
+        margin-bottom: 11px;
+      }
+      .lessonhead h1,
+      .lessonhead h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        letter-spacing: -0.048em;
+        font-weight: 400;
+        line-height: 1.03;
+      }
+      .lessonhead h1 {
+        font-size: clamp(39px, 5.5vw, 77px);
+      }
+      .lessonhead h2 {
+        font-size: clamp(29px, 4vw, 49px);
+      }
+      .accent {
+        color: #31674f;
+        font-style: italic;
+      }
+      .lead {
+        font-size: clamp(15px, 1.4vw, 18px);
+        line-height: 1.6;
+        margin: 14px 0 0;
+        color: #53584d;
+        max-width: 640px;
+      }
+      .art {
+        margin: 0;
+        align-self: center;
+      }
+      .art svg {
+        width: 100%;
+        display: block;
+        overflow: visible;
+      }
+      .art figcaption {
+        font-family: Georgia, serif;
+        color: #776b57;
+        font-style: italic;
+        text-align: center;
+        font-size: 12px;
+        margin-top: 0;
+      }
+      .storyline {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: 0 0 20px;
+        padding: 11px 0 15px;
+        border-bottom: 1px dotted #c5b99f;
+        color: #4c5548;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      .storyline .stamp {
+        background: #e8d7b2;
+        border: 1px solid #cfbc91;
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-family: Georgia, serif;
+        font-size: 20px;
+        flex-shrink: 0;
+        color: #6b5028;
+      }
+      .storyline strong {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: block;
+        color: #8b5b32;
+        margin-bottom: 3px;
+      }
+      .box {
+        background: #fffaf0;
+        border: 1px solid #d8cdb9;
+        border-radius: 6px;
+        padding: 19px;
+        box-shadow: 2px 2px 0 #eae0ce;
+      }
+      .box h3,
+      .interactive h3 {
+        font-family: Georgia, serif;
+        font-size: 21px;
+        font-weight: 400;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+      .box p,
+      .interactive p {
+        color: #555d50;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .box .big {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        color: #31674f;
+        letter-spacing: -0.04em;
+      }
+      .box .icon {
+        font-family: Georgia, serif;
+        color: #a16b35;
+      }
+      .tag {
+        color: #875b27;
+        font-size: 10px;
+      }
+      .callout {
+        border-left: 3px solid #56856a;
+        background: #e9eddf;
+        border-radius: 0 5px 5px 0;
+        color: #334638;
+        padding: 13px 15px;
+        font-size: 14px;
+      }
+      .callout.warn {
+        background: #f6e5cf;
+        border-color: #bf8a45;
+      }
+      .callout.warn strong {
+        color: #86551b;
+      }
+      .interactive {
+        background: #edf0e3;
+        border: 1px solid #c1cfb8;
+        border-radius: 6px;
+        padding: 20px;
+        box-shadow: 3px 3px 0 #e0e7d7;
+      }
+      .interactive h3 {
+        color: #2d6149;
+      }
+      .interactive .box {
+        background: #fffaf0;
+      }
+      .node {
+        background: #f5efdf;
+        border: 1px solid #cfc3ac;
+        border-radius: 5px;
+        color: #41483a;
+        font-size: 13px;
+      }
+      .node.on {
+        background: #32674f;
+        color: #fffaf0;
+        border-color: #32674f;
+      }
+      .node.gold {
+        background: #f3e1b6;
+        border-color: #d8ba7a;
+        color: #77541e;
+      }
+      .arrow {
+        color: #907950;
+      }
+      .primary {
+        background: #31674f;
+        color: #fffaf0;
+        border-color: #31674f;
+        font-weight: 650;
+        box-shadow: 2px 2px 0 #254e3c;
+      }
+      button {
+        background: #f7f0e2;
+        border-color: #cdbfa5;
+        border-radius: 5px;
+        padding: 10px 15px;
+        color: #3d4539;
+      }
+      button:not(:disabled):hover {
+        border-color: #31674f;
+        transform: translateY(-1px);
+      }
+      button.primary:hover {
+        background: #24583f;
+      }
+      .secondary {
+        background: transparent;
+      }
+      .track {
+        background: #e6decd;
+        border-radius: 2px;
+      }
+      .fill {
+        border-radius: 2px;
+        background: #56876c;
+      }
+      .fill.gold {
+        background: #bd9451;
+      }
+      .fill.blue {
+        background: #7599aa;
+      }
+      .fill.rose {
+        background: #c17c66;
+      }
+      .matrix td {
+        background: #eee7d9;
+        color: #514c40;
+      }
+      .matrix td.hot {
+        background: #31674f;
+        color: #fffaf0;
+      }
+      .matrix td.mid {
+        background: #c8d9bd;
+        color: #315941;
+      }
+      .vizgrid i {
+        background: #d4cbbb;
+      }
+      .vizgrid i.kept {
+        background: #417758;
+      }
+      .vizgrid.filtered i:not(.kept) {
+        opacity: 0.14;
+      }
+      .dot {
+        background: #8cabb7;
+        color: #283b42;
+      }
+      .dot.a {
+        background: #e4bb73;
+        color: #62491d;
+      }
+      .dot.c {
+        background: #76a589;
+        color: #1a402b;
+      }
+      .legend .a:before {
+        color: #bc924b;
+      }
+      .legend .c:before {
+        color: #417758;
+      }
+      .cluster {
+        border-top: 4px solid #c18d44;
+        background: #fff4df;
+      }
+      .cluster.b {
+        border-top-color: #7797a5;
+        background: #edf2f1;
+      }
+      .cluster.c {
+        border-top-color: #5c8d6c;
+        background: #eef2e5;
+      }
+      .metric strong {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        font-size: 30px;
+      }
+      .quote {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        font-style: italic;
+        color: #31674f;
+        padding: 15px 0;
+      }
+      .quiz button.correct {
+        background: #d8e9d4;
+        border-color: #61916d;
+      }
+      .quiz button.wrong {
+        background: #f3d9cc;
+        border-color: #b65e4b;
+      }
+      .letter {
+        background: #e7decb;
+        color: #645e4e;
+      }
+      .qnav .selected,
+      .toggle .selected {
+        background: #32674f;
+        color: #fffaf0;
+        border-color: #32674f;
+      }
+      .pill {
+        border-color: #cdbfa5;
+        border-radius: 3px;
+        background: #f6e9cf;
+      }
+      .heroart {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 16px;
+      }
+      .heroart .box {
+        background: #fff8e8;
+        min-height: 0;
+      }
+      .heroart .big {
+        font-size: 31px;
+        color: #a16c37;
+      }
+      .foot {
+        padding: 3px 0;
+      }
+      .keyhint {
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-size: 13px;
+      }
+      .chip {
+        background: #e4ebdc;
+      }
+      .listtext strong {
+        color: #31674f;
+      }
+      .small,
+      .mini {
+        color: #686457;
+      }
+      .art svg text {
+        font-family: Georgia, serif;
+      }
+      .art svg .hand {
+        stroke: #343b32;
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      .art svg .soft {
+        stroke: #9d8b6c;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        fill: none;
+      }
+      .art svg .paper {
+        fill: #fff7e7;
+        stroke: #424b3d;
+        stroke-width: 2.4;
+        stroke-linejoin: round;
+      }
+      .art svg .green {
+        fill: #8caf91;
+        stroke: #3d5944;
+        stroke-width: 2.1;
+      }
+      .art svg .gold {
+        fill: #e2b76e;
+        stroke: #725b3c;
+        stroke-width: 2.1;
+      }
+      .art svg .rust {
+        fill: #ce886e;
+        stroke: #704b39;
+        stroke-width: 2.1;
+      }
+      .art svg .blue {
+        fill: #a4bbc1;
+        stroke: #46616a;
+        stroke-width: 2.1;
+      }
+      .art svg .shadow {
+        fill: #d9cbb1;
+        opacity: 0.6;
+      }
+      .art svg .tiny {
+        font-size: 12px;
+        fill: #41483b;
+      }
+      .exercise {
+        margin: 18px 0 0;
+      }
+      .exercise svg {
+        width: 100%;
+        max-width: 490px;
+        display: block;
+        margin: 10px auto;
+      }
+      .exercise .kmtext {
+        min-height: 45px;
+      }
+      .cover .storyline {
+        display: none;
+      }
+      .cover .heroart .box:nth-child(2) {
+        transform: rotate(0.5deg);
+      }
+      .cover .heroart .box:nth-child(3) {
+        transform: rotate(-0.5deg);
+      }
+      @media (max-width: 1100px) {
+        .shell {
+          grid-template-columns: 205px minmax(0, 1fr);
+        }
+        .main {
+          padding: 22px 24px;
+        }
+        .slide {
+          padding: 28px;
+        }
+        .nav button {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 760px) {
+        .shell {
+          display: block;
+        }
+        .main {
+          padding: 14px 12px 20px;
+        }
+        .slide {
+          padding: 24px 18px;
+          min-height: 0;
+        }
+        .lessonhead,
+        .cover .lessonhead {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+        .art {
+          max-width: 230px;
+          margin: 0 auto;
+        }
+        .cover .art {
+          max-width: 340px;
+        }
+        .grid,
+        .grid.three,
+        .heroart,
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .toplabel {
+          display: none;
+        }
+        .keyhint {
+          display: none;
+        }
+        .navchapter {
+          margin-top: 9px;
+        }
+        .cover .heroart .box {
+          transform: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside id="sidebar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">✳</div>
+          <div>
+            <strong>Field notes</strong
+            ><small>A small illustrated course</small>
+          </div>
+        </div>
+        <div>
+          <div class="navlabel">Contents</div>
+          <nav class="nav" id="nav" aria-label="Lesson slides"></nav>
+        </div>
+        <div class="asidefoot">
+          Take one idea at a time. The student story and practice examples are
+          fictional; the research numbers come from your reading.
+        </div>
+      </aside>
+      <main class="main">
+        <div class="top">
+          <button class="mobile" id="menu" aria-expanded="false">
+            ☰ Slides</button
+          ><span class="toplabel">A story about teamwork</span>
+          <div
+            class="progress"
+            role="progressbar"
+            aria-label="Slide progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="progress"
+          >
+            <span></span>
+          </div>
+          <span class="counter" id="counter"></span>
+        </div>
+        <article id="slide" class="slide" aria-live="off"></article>
+        <div class="foot">
+          <button id="prev" class="secondary">← Back</button
+          ><span class="keyhint"
+            >Use the left and right arrow keys to move between slides</span
+          ><button id="next" class="primary">Next →</button>
+        </div>
+      </main>
+    </div>
+    <script>
+      const slides = [];
+      const add = (name, section, title, lead, body, init) =>
+        slides.push({ name, section, title, lead, body, init });
+      const box = (t, p, extra = "") =>
+        `<div class="box">${extra}<h3>${t}</h3><p>${p}</p></div>`;
+      const call = (t, p, w = false) =>
+        `<div class="callout ${w ? "warn" : ""}"><strong>${t}</strong> ${p}</div>`;
+      const flow = (arr) =>
+        `<div class="stepflow">${arr.map((x, i) => `${i ? '<span class="arrow" aria-hidden="true">→</span>' : ""}<span class="node">${x}</span>`).join("")}</div>`;
+      const bar = (label, value, max, color = "") =>
+        `<div class="barrow"><span>${label}</span><div class="track"><div class="fill ${color}" style="width:${(value / max) * 100}%"></div></div><strong>${value.toLocaleString()}</strong></div>`;
+      add(
+        "Start here",
+        "01 / The big idea",
+        'How do people program <span class="accent">together?</span>',
+        "Meet Maya, Leo and their friends. They are building a campus events app. Everyone writes code. But what does it take to make a good team?",
+        `<div class="heroart">${box("Observe the work", "See what teams do in GitHub.", '<div class="big">01</div>')}${box("Find patterns", "Group teams that behave in similar ways.", '<div class="big">02</div>')}${box("Improve learning", "Help students build better teamwork habits.", '<div class="big">03</div>')}</div>${call("One question drives this reading.", "Do students follow the software development practices they were taught?")}<div class="compact"><span class="pill">No coding required</span><span class="pill">16 short slides</span><span class="pill">Interactive examples</span></div>`,
+      );
+      add(
+        "Process mining",
+        "01 / The big idea",
+        "Follow the digital footprints",
+        "Process mining means using records of what people did to discover how a process actually works.",
+        `<div class="grid">${box("Expected process", "The steps people are supposed to follow.", '<span class="icon">◎</span>')}${box("Observed process", "The steps people actually follow, based on their recorded actions.", '<span class="icon">◉</span>')}</div><div class="interactive"><h3>Example: a group project</h3>${flow(["Write code", "Ask for review", "Fix feedback", "Merge"])}<p>Now imagine the record shows that the group skipped the review. Process mining helps reveal that difference.</p>${flow(["Write code", "Merge"])}</div>${call("Why this matters.", "A project plan tells us what should happen. Activity records tell us what was recorded as happening. They cannot reveal everything people did outside the system.")}`,
+      );
+      add(
+        "Bug lifecycle",
+        "02 / The background",
+        "What happens when a bug is fixed?",
+        "The reading begins with a 2011 study of professional teams. It compared bug tracking records with software repositories and email archives.",
+        `<div class="interactive"><h3>Try a bug lifecycle</h3><div class="stepflow" id="bugflow"></div><p id="bugtext"></p><div class="controls" id="bugbuttons"></div></div><div class="grid compact">${box("Resolved is not verified", "A developer believes the issue is handled. Quality assurance still needs to check whether the solution worked.")}${box("Real life can differ", "Some teams skip the Reopen state and create a new ticket instead. The reading asks whether a simpler model would work better.")}</div>${call("Read the arrows.", "Each arrow shows a possible move from one state to another. This is a simplified version of the Bugzilla figure.")}`,
+        () => {
+          let step = 0,
+            route = "";
+          const labels = [
+            "Reported",
+            "Assigned",
+            "Resolved",
+            "Verified",
+            "Closed",
+          ];
+          function render() {
+            document.getElementById("bugflow").innerHTML = (
+              route === "reopen"
+                ? ["Reported", "Assigned", "Resolved", "Reopen"]
+                : labels
+            )
+              .map(
+                (x, i) =>
+                  `${i ? '<span class="arrow">→</span>' : ""}<span class="node ${i === step ? "on" : ""}">${x}</span>`,
+              )
+              .join("");
+            const msgs = [
+              "Someone reports a login bug.",
+              "A developer takes responsibility.",
+              "The developer says the bug is resolved. Does the fix really work?",
+              "Quality assurance confirms the fix worked.",
+              "The issue is closed.",
+            ];
+            document.getElementById("bugtext").textContent =
+              route === "reopen"
+                ? "The fix did not work. The issue needs more development."
+                : msgs[step];
+            const buttons = document.getElementById("bugbuttons");
+            buttons.innerHTML =
+              route === "reopen"
+                ? '<button class="primary" data-b="retry">Try fixing it again</button>'
+                : step === 2
+                  ? '<button class="primary" data-b="pass">The fix works</button><button data-b="fail">The bug remains</button>'
+                  : step === 4
+                    ? '<button data-b="reset">Start again</button>'
+                    : '<button class="primary" data-b="advance">Continue</button>';
+            buttons.querySelectorAll("button").forEach(
+              (b) =>
+                (b.onclick = () => {
+                  let a = b.dataset.b;
+                  if (a === "retry") {
+                    route = "";
+                    step = 1;
+                  } else if (a === "fail") {
+                    route = "reopen";
+                    step = 3;
+                  } else if (a === "reset") {
+                    route = "";
+                    step = 0;
+                  } else {
+                    step++;
+                  }
+                  render();
+                }),
+            );
+          }
+          render();
+        },
+      );
+      add(
+        "Tests before code",
+        "02 / The background",
+        "Write the test before the code",
+        "Test driven development, or TDD, asks developers to describe what the code should do before they write the actual feature.",
+        `<div class="interactive"><h3>Example: add guest counts from two events</h3><div class="stepflow"><span class="node gold">Write a test</span><span class="arrow">→</span><span class="node gold">Test fails</span><span class="arrow">→</span><span class="node">Write feature</span><span class="arrow">→</span><span class="node on">Test passes</span></div><div class="box"><span class="tag" id="testlabel">Step 1 of 4</span><h3 id="testtitle"></h3><p id="testdesc"></p></div><div class="controls"><button class="primary" id="testnext">Try the next step</button></div></div>${call("Why write a failing test?", "It makes the expected behavior clear before you build the feature. Once the feature works, the test should pass.")}`,
+        () => {
+          let i = 0;
+          const data = [
+            [
+              "Expect 2 + 3 to equal 5",
+              "Write down this expectation as a test.",
+            ],
+            [
+              "The test fails",
+              "The addition feature does not exist yet. That is expected.",
+            ],
+            [
+              "Write the feature",
+              "Now add the actual code that returns the sum.",
+            ],
+            [
+              "The test passes",
+              "The app returns 5 guests. Your expected behavior is now supported by the code.",
+            ],
+          ];
+          function render() {
+            document.getElementById("testlabel").textContent =
+              `Step ${i + 1} of 4`;
+            document.getElementById("testtitle").textContent = data[i][0];
+            document.getElementById("testdesc").textContent = data[i][1];
+            document.getElementById("testnext").textContent =
+              i === 3 ? "Replay example" : "Try the next step";
+          }
+          document.getElementById("testnext").onclick = () => {
+            i = (i + 1) % 4;
+            render();
+          };
+          render();
+        },
+      );
+      add(
+        "Did students use TDD?",
+        "02 / The background",
+        "What did the student commits reveal?",
+        "A separate example in the reading examines commit records from 23 student teams. A commit is a saved record of changes to a project.",
+        `<div class="box"><h3>Recorded commits by type</h3><div class="barlist">${bar("Feature only", 1852, 1852)}${bar("Tests and features", 285, 1852, "blue")}${bar("Tests only", 45, 1852, "gold")}${bar("Initial setup", 23, 1852, "rose")}</div><p>In the original process map, the arrow from a feature only commit back to another feature only commit occurs 1,595 times.</p></div><div class="grid compact">${box("What we can see", "Feature work dominates the records. Test only commits are uncommon.")}${box("What we cannot see", "A student could write tests before features but save them together in a mixed commit. Commit records do not prove the exact order of writing code.")}</div>${call("Likely interpretation.", "The pattern does not look like consistent TDD practice, but commit types alone cannot prove that students never used TDD.")}`,
+      );
+      add(
+        "A pull request",
+        "03 / The actual study",
+        "Meet the pull request",
+        "The main study looks at student capstone projects. A capstone is a large project students complete near the end of a program.",
+        `<div class="grid">${box("Repository", "The shared place where the team stores its code.", '<span class="icon">▤</span>')}${box("Branch", "A separate workspace for making changes without immediately changing the main code.", '<span class="icon">⑂</span>')}${box("Commit", "A saved record of changes, ideally with a message explaining what changed.", '<span class="icon">●</span>')}${box("Pull request (PR)", "A request to review and combine changes with another branch.", '<span class="icon">↗</span>')}</div>${call("Example.", "You add a login feature on your own branch, save your changes as commits, then open a PR so your teammates can review the work before it is merged.")}`,
+      );
+      add(
+        "The expected workflow",
+        "03 / The actual study",
+        "Follow a PR from start to finish",
+        "The researchers created a model of the workflow they hoped students would follow. Issue management was excluded because students had limited GitHub collaboration experience.",
+        `<div class="box"><h3>Expected path</h3>${flow(["Start", "Branch", "Commit", "Message", "PR", "Review", "Repo", "Merge", "End"])}<p>Repo means checking whether the branch is up to date with the repository. Merge means combining the changes.</p></div><div class="interactive"><h3>What if the reviewer asks for changes?</h3><div class="toggle" id="prtoggle"><button class="selected" data-pr="normal">Approved</button><button data-pr="revise">Changes requested</button><button data-pr="later">More work after merge</button></div><div id="prpath"></div><p id="prtext"></p></div>${call("A process can have loops.", "More commits and reviews are normal. In this study, reopening after merge means creating a new PR on the same branch for further work.")}`,
+        () => {
+          const data = {
+            normal: [
+              ["Review", "Repo", "Merge", "End"],
+              "The reviewer approves the work. The branch is checked and the changes are merged.",
+            ],
+            revise: [
+              ["Review", "Commit", "Message", "Review"],
+              "The author makes more changes and asks for another review.",
+            ],
+            later: [
+              ["Merge", "Reopen", "Commit", "New PR"],
+              "The team needs to do more work on the same branch after the merge.",
+            ],
+          };
+          function update(k) {
+            document.getElementById("prpath").innerHTML = flow(data[k][0]);
+            document.getElementById("prtext").textContent = data[k][1];
+            document.querySelectorAll("[data-pr]").forEach((b) => {
+              b.classList.toggle("selected", b.dataset.pr === k);
+              b.setAttribute("aria-pressed", String(b.dataset.pr === k));
+            });
+          }
+          document
+            .querySelectorAll("[data-pr]")
+            .forEach((b) => (b.onclick = () => update(b.dataset.pr)));
+          update("normal");
+        },
+      );
+      add(
+        "Why use AI?",
+        "03 / The actual study",
+        "Can a computer judge a message?",
+        "The researchers used large language models, or LLMs, to classify written text. This helped them evaluate a dataset too large for easy manual review.",
+        `<div class="grid"><div class="box"><span class="tag">Meaningful branch name</span><h3>feature/login</h3><p>Names the feature being worked on.</p><p><span class="muted">Less meaningful:</span> tests</p></div><div class="box"><span class="tag">Informative commit</span><h3>Fix login validation</h3><p>Explains what changed.</p><p><span class="muted">Less informative:</span> fixed bug</p></div><div class="box"><span class="tag">Clear PR description</span><h3>Adds password validation</h3><p>Explains the change and how it was tested.</p><p><span class="muted">Less clear:</span> an empty description</p></div><div class="box"><span class="tag">Constructive review</span><h3>Check empty passwords</h3><p>Explains a concern and suggests a useful change.</p><p><span class="muted">Less constructive:</span> looks good</p></div></div>${call("Two different tools.", "LLMs classify the quality of text. K means clustering groups teams based on numerical activity patterns. They do different jobs.")}`,
+      );
+      add(
+        "The dataset",
+        "03 / The actual study",
+        "What did they collect?",
+        "After removing PRs related to course administration, the researchers had a large record of actual student development activity.",
+        `<div class="grid three">${box("Capstone projects", "Teams of 4 to 5 students.", '<div class="big">22</div>')}${box("Pull requests", "Each on a separate branch in the reported dataset.", '<div class="big">2,729</div>')}${box("Commits", "Saved changes to project code.", '<div class="big">34,444</div>')}${box("Code reviews", "Recorded feedback on code.", '<div class="big">7,732</div>')}${box("Lines added", "A measure of activity, not automatically of quality.", '<div class="big">5,047,505</div>')}${box("Months", "About six months were spent building the project.", '<div class="big">8</div>')}</div>${call("Keep these studies separate.", "The earlier TDD figure used 23 teams. The main capstone study reports 22 projects.")}`,
+      );
+      add(
+        "From logs to numbers",
+        "04 / The research method",
+        "Turn a sequence into a table",
+        "A transition is a move from one recorded event to the next. A transition matrix is simply a table that counts those moves.",
+        `<div class="split"><div class="box"><span class="tag">Tiny invented example</span><h3>One team records these events</h3>${flow(["Commit", "Commit", "Review", "Commit", "Review", "Merge"])}<p>There are six events and five transitions. Click the button to count them one by one.</p><div class="controls"><button id="countnext" class="primary">Count next move</button><button id="countreset">Reset</button></div><div id="countstatus" class="status" aria-live="polite"></div></div><div class="box"><table class="matrix" id="matrix"><caption>From the row to the column</caption><thead><tr><th>From ↓<br>To →</th><th>Commit</th><th>Review</th><th>Merge</th></tr></thead><tbody></tbody></table><p>Each cell tells us how often the first action was followed by the second.</p></div></div>${call("The real study.", "It had 18 possible states, making an 18 by 18 table with 324 possible transition cells for each team.")}`,
+        () => {
+          let n = 0;
+          const seq = [0, 0, 1, 0, 1, 2],
+            names = ["Commit", "Review", "Merge"];
+          function render() {
+            let m = Array.from({ length: 3 }, () => [0, 0, 0]);
+            for (let i = 0; i < n; i++) m[seq[i]][seq[i + 1]]++;
+            document.querySelector("#matrix tbody").innerHTML = m
+              .map(
+                (r, i) =>
+                  `<tr><th scope="row">${names[i]}</th>${r.map((v, j) => `<td class="${v === 2 ? "hot" : v ? "mid" : ""}">${v}</td>`).join("")}</tr>`,
+              )
+              .join("");
+            document.getElementById("countstatus").textContent =
+              n === 0
+                ? "Ready to count 5 moves."
+                : `${n} of 5 moves counted. ${names[seq[n - 1]]} → ${names[seq[n]]}${n === 5 ? ". All done!" : "."}`;
+            document.getElementById("countnext").disabled = n === 5;
+          }
+          document.getElementById("countnext").onclick = () => {
+            if (n < 5) n++;
+            render();
+          };
+          document.getElementById("countreset").onclick = () => {
+            n = 0;
+            render();
+          };
+          render();
+        },
+      );
+      add(
+        "Too much information",
+        "04 / The research method",
+        "Why the first analysis was messy",
+        "The researchers made a process map for each team. Comparing 22 maps with 18 states and many overlapping arrows was hard.",
+        `<div class="split"><div class="box"><h3>Many events and paths</h3><svg viewBox="0 0 350 205" width="100%" role="img" aria-label="Illustration of many crossing connections"><g stroke="#6b8999" opacity=".7" fill="none">${Array.from(
+          { length: 32 },
+          (_, i) => {
+            let a = (i * 7) % 12,
+              b = (i * 5 + 3) % 12;
+            let x = (k) => 45 + (k % 4) * 85,
+              y = (k) => 35 + Math.floor(k / 4) * 66;
+            return `<path d="M${x(a)} ${y(a)} Q${(i * 37) % 350} ${(i * 61) % 205} ${x(b)} ${y(b)}" stroke-width="${1 + (i % 3) * 0.5}"/>`;
+          },
+        ).join(
+          "",
+        )}</g>${Array.from({ length: 12 }, (_, i) => `<circle cx="${45 + (i % 4) * 85}" cy="${35 + Math.floor(i / 4) * 66}" r="15" fill="#9ec5ff" stroke="#14202b" stroke-width="2"/><text x="${45 + (i % 4) * 85}" y="${39 + Math.floor(i / 4) * 66}" text-anchor="middle" font-size="10" fill="#14202b">${i + 1}</text>`).join("")}</svg><p>Illustration only. The real map also has probabilities on arrows.</p></div><div class="box"><h3>How to read a real arrow</h3><div class="row compact"><span class="node">Merge</span><span class="arrow">→</span><span class="node on">End</span></div><div class="big compact">0.73</div><p>The overall process map shows this arrow with a transition value of 0.73, or 73%. It is different from a raw count. The map omitted transitions below 0.1 to reduce clutter.</p></div></div>${call("The solution.", "Reduce the number of transition features before grouping the teams. Simply combining the maps was not enough.")}`,
+      );
+      add(
+        "Z score filtering",
+        "04 / The research method",
+        "Keep the unusual transitions",
+        "Imagine a number that is much bigger than most others. A z score tells us how far that number is from the average, using a measure of how spread out the values are. The researcher uses this to keep unusual values.",
+        `<div class="split"><div class="box"><h3>324 possible transition cells</h3><div class="vizgrid" id="zgrid" role="img" aria-label="Illustration of 324 cells with 14 highlighted"></div><div class="legend"><span class="c">Retained</span><span>Other cells</span></div><div class="controls"><button class="primary" id="zbutton">Apply the filter</button></div></div><div class="box"><span class="tag">Reading rule</span><div class="big" id="zcount">324</div><p id="zstatus">All possible transition features before filtering.</p><div class="listtext"><div><strong>|z| ≤ 1.96</strong><br><span class="muted">Remove the values within the cutoff.</span></div><div><strong>|z| &gt; 1.96</strong><br><span class="muted">Keep the more extreme values.</span></div></div></div></div>${call("Important detail.", "The reading says the raw frequencies were added across teams before calculating z scores. This selects unusual overall transition frequencies, not necessarily transitions that are unique to a particular team.", true)}<p class="mini">The highlighted cells are illustrative. The reading does not list their exact positions here.</p>`,
+        () => {
+          let active = false;
+          const g = document.getElementById("zgrid");
+          const chosen = new Set(
+            Array.from({ length: 14 }, (_, i) => (i * 23 + 7) % 324),
+          );
+          g.innerHTML = Array.from(
+            { length: 324 },
+            (_, i) => `<i class="${chosen.has(i) ? "kept" : ""}"></i>`,
+          ).join("");
+          document.getElementById("zbutton").onclick = () => {
+            active = !active;
+            g.classList.toggle("filtered", active);
+            document.getElementById("zcount").textContent = active
+              ? "14"
+              : "324";
+            document.getElementById("zstatus").textContent = active
+              ? "Only 14 transition features remain in each team table."
+              : "All possible transition features before filtering.";
+            document.getElementById("zbutton").textContent = active
+              ? "Show all cells"
+              : "Apply the filter";
+          };
+        },
+      );
+      add(
+        "K means clustering",
+        "04 / The research method",
+        "Group teams with similar patterns",
+        "K means is a way to sort things into groups using numbers. Here, each team has 14 numbers describing its recorded actions. Teams with similar numbers end up together.",
+        `<div class="split"><div class="box"><h3>22 teams, grouped into three clusters</h3><div class="dots" aria-label="Two teams in cluster one, eighteen in cluster two, and two in cluster three">${Array.from({ length: 22 }, (_, i) => `<span class="dot ${i < 2 ? "a" : i >= 20 ? "c" : ""}">${i + 1}</span>`).join("")}</div><div class="legend"><span class="a">Cluster 1: 2</span><span>Cluster 2: 18</span><span class="c">Cluster 3: 2</span></div><p>Each dot represents one team. The numbers are illustrative, not actual team IDs.</p></div><div class="box"><span class="tag">Best result reported</span><div class="big">0.5024</div><h3>Silhouette score</h3><p>Imagine checking whether each team fits its own group better than the other groups. The silhouette score measures this. Higher is generally better. The reading describes this result as reasonably well defined.</p><p>The researchers chose k = 3 because it gave the highest score among the results they tried.</p></div></div><div class="interactive"><h3>Why activity volume matters</h3><div class="toggle"><button data-vol="raw" class="selected">Compare raw counts</button><button data-vol="relative">Compare proportions</button></div><div id="volume" class="barlist"></div><p id="voltext"></p></div>${call("A limitation.", "The four teams in the smaller clusters were the most active teams. The researchers kept the result because all teams had the same timeline, but volume could influence the grouping.", true)}`,
+        () => {
+          function show(k) {
+            const raw = k === "raw";
+            document.getElementById("volume").innerHTML = raw
+              ? bar("Team A commits", 100, 100) +
+                bar("Team A reviews", 50, 100, "gold") +
+                bar("Team B commits", 20, 100) +
+                bar("Team B reviews", 10, 100, "gold")
+              : bar("Team A commits %", 67, 100) +
+                bar("Team A reviews %", 33, 100, "gold") +
+                bar("Team B commits %", 67, 100) +
+                bar("Team B reviews %", 33, 100, "gold");
+            document.getElementById("voltext").textContent = raw
+              ? "Invented example: Team A looks very different because it does five times as much work."
+              : "Both teams have the same mix of activity. Comparing proportions could reduce the effect of volume. This is an alternative, not a method used in the reading.";
+            document.querySelectorAll("[data-vol]").forEach((b) => {
+              b.classList.toggle("selected", b.dataset.vol === k);
+              b.setAttribute("aria-pressed", String(b.dataset.vol === k));
+            });
+          }
+          document
+            .querySelectorAll("[data-vol]")
+            .forEach((b) => (b.onclick = () => show(b.dataset.vol)));
+          show("raw");
+        },
+      );
+      add(
+        "Meet the three clusters",
+        "05 / The findings",
+        "Same project, different habits",
+        "The overall process structures were nearly identical. What stood out was how often teams performed certain activities and how well they documented their work.",
+        `<div class="grid three"><div class="box cluster"><span class="tag">Cluster 1 · 2 teams</span><h3>Commit now, explain never</h3><div class="metric"><strong>3.6×</strong>Commit volume compared with the rest of the class</div><div class="metric"><strong>81%</strong>Empty PR descriptions</div><div class="metric"><strong>75%</strong>Reviews were not constructive</div><div class="metric"><strong>78%</strong>Informative commit messages</div><p>Very active, but weak at explaining work to teammates.</p></div><div class="box cluster b"><span class="tag">Cluster 2 · 18 teams</span><h3>Submit now, fix later</h3><div class="metric"><strong>84%</strong>PRs merged</div><div class="metric"><strong>About ⅓</strong>Merged PRs reopened for further work</div><div class="metric"><strong>62.5%</strong>Of started PRs reached the closed state</div><p>Lowest commit volume per team. Empty commit messages also appeared in this cluster.</p></div><div class="box cluster c"><span class="tag">Cluster 3 · 2 teams</span><h3>Doing it right</h3><div class="metric"><strong>89%</strong>Clear PR descriptions</div><div class="metric"><strong>95%</strong>Repository was up to date</div><div class="metric"><strong>None</strong>PRs reopened after merge</div><p>Meaningful branch names and the highest constructive review activity.</p></div></div>${call("Main finding.", "Writing lots of code is not the same as collaborating well. The third cluster most closely followed the practices taught in the course.")}`,
+      );
+      add(
+        "What can we conclude?",
+        "05 / The findings",
+        "Good teamwork is more than code",
+        "The study suggests that students need to learn how to communicate, review and maintain software, not just how to produce it.",
+        `<div class="quote">More commits do not automatically mean better teamwork.</div><div class="grid"><div class="box"><span class="tag">What the evidence supports</span><h3>Different collaboration habits exist</h3><p>The clusters differ in documentation, review activity and what happens after a merge.</p></div><div class="box"><span class="tag">What remains uncertain</span><h3>We do not know why</h3><p>Deadline pressure, changing requirements, skill and project complexity could all affect the observed behavior. GitHub records alone cannot establish the cause.</p></div><div class="box"><span class="tag">For instructors</span><h3>Give feedback earlier</h3><p>Identify struggling teams during the project and teach practical habits such as useful reviews and clear descriptions.</p></div><div class="box"><span class="tag">For students</span><h3>Explain your work</h3><p>Use meaningful branch names, explain what changed, check the shared code and respond to review feedback.</p></div></div>${call("One more distinction.", "The study measures collaboration practices. It does not directly establish the quality of the final software or prove that one group learned more.")}`,
+      );
+      const questions = [
+        {
+          q: "What is process mining?",
+          a: [
+            "Predicting how many lines of code students will write",
+            "Discovering patterns from recorded actions",
+            "Assigning jobs to each team member",
+          ],
+          c: 1,
+          why: "Process mining uses event records to reveal how a process actually unfolds.",
+        },
+        {
+          q: "What should happen first in TDD?",
+          a: [
+            "Write a test describing the expected behavior",
+            "Merge the completed feature",
+            "Write the entire feature",
+          ],
+          c: 0,
+          why: "The test describes what the code should do, even before the feature exists.",
+        },
+        {
+          q: "Why did the researchers use z scores?",
+          a: [
+            "To grade individual students",
+            "To predict the final project grade",
+            "To reduce the number of transition features",
+          ],
+          c: 2,
+          why: "The filter reduced 324 possible transition cells to 14 retained features.",
+        },
+        {
+          q: "What does k = 3 mean?",
+          a: [
+            "Each team had three people",
+            "The teams were grouped into three clusters",
+            "Each PR needed three reviews",
+          ],
+          c: 1,
+          why: "K is the number of groups in the clustering result.",
+        },
+        {
+          q: "What does Cluster 1 teach us?",
+          a: [
+            "High coding activity does not guarantee good collaboration",
+            "The teams did not write any code",
+            "Empty PR descriptions improve review quality",
+          ],
+          c: 0,
+          why: "Cluster 1 had high commit volume but many empty descriptions and reviews that were not constructive.",
+        },
+        {
+          q: "Can frequent PR reopening prove deadline pressure?",
+          a: [
+            "Yes, every reopened PR means a missed deadline",
+            "Yes, the silhouette score proves it",
+            "No, there could be several explanations",
+          ],
+          c: 2,
+          why: "The records show what happened, but not necessarily why it happened.",
+        },
+      ];
+      add(
+        "Check your understanding",
+        "06 / Your turn",
+        "Can you explain the study now?",
+        "Try these six short questions. You can change any answer and revisit earlier slides whenever you need.",
+        `<div class="split"><div class="interactive" style="margin-top:0"><span class="tag" id="qcount"></span><h3 id="question"></h3><div id="answers" class="quiz"></div><div id="feedback" class="feedback" aria-live="polite"></div><div class="controls"><button id="qprev">Previous question</button><button id="qnext" class="primary">Next question</button></div><div class="qnav" id="qnav" aria-label="Question navigation"></div></div><div class="box"><span class="tag">Your understanding</span><div class="big" id="score">0 / 6</div><p id="scoretext">Correct answers so far.</p><div class="listtext"><div><strong>Problem</strong><br>How well do students collaborate?</div><div><strong>Method</strong><br>GitHub records, transition matrices, z score filtering and k means clustering.</div><div><strong>Finding</strong><br>High activity does not guarantee good teamwork.</div><div><strong>Limitation</strong><br>Activity volume can affect grouping. Records cannot prove motives.</div></div><button id="quizreset" class="secondary">Reset questions</button></div></div>${call("You have reached the end.", "Try explaining the study to a friend using the four ideas on this slide. If you can do that in your own words, you have understood the core of the reading.")}`,
+        () => {
+          let q = 0;
+          const answers = Array(questions.length).fill(null);
+          function render() {
+            let item = questions[q];
+            document.getElementById("qcount").textContent =
+              `Question ${q + 1} of ${questions.length}`;
+            document.getElementById("question").textContent = item.q;
+            document.getElementById("answers").innerHTML = item.a
+              .map(
+                (a, i) =>
+                  `<button data-answer="${i}" aria-pressed="${answers[q] === i}" class="${answers[q] === i ? (i === item.c ? "correct" : "wrong") : ""}"><span class="letter">${String.fromCharCode(65 + i)}</span>${a}</button>`,
+              )
+              .join("");
+            document.getElementById("feedback").textContent =
+              answers[q] === null
+                ? "Choose the answer that makes the most sense."
+                : answers[q] === item.c
+                  ? "Correct! " + item.why
+                  : "Not quite. " + item.why + " Try another answer.";
+            document.getElementById("qprev").disabled = q === 0;
+            document.getElementById("qnext").disabled =
+              q === questions.length - 1;
+            document.getElementById("score").textContent =
+              `${answers.filter((a, i) => a === questions[i].c).length} / ${questions.length}`;
+            document.getElementById("scoretext").textContent = answers.every(
+              (a, i) => a === questions[i].c,
+            )
+              ? "All correct! You have the core ideas."
+              : "Correct answers so far.";
+            document.getElementById("qnav").innerHTML = questions
+              .map(
+                (_, i) =>
+                  `<button data-q="${i}" class="${i === q ? "selected" : ""}" aria-label="Question ${i + 1}">${i + 1}${answers[i] === questions[i].c ? " ✓" : ""}</button>`,
+              )
+              .join("");
+            document.querySelectorAll("[data-answer]").forEach(
+              (b) =>
+                (b.onclick = () => {
+                  answers[q] = Number(b.dataset.answer);
+                  render();
+                }),
+            );
+            document.querySelectorAll("[data-q]").forEach(
+              (b) =>
+                (b.onclick = () => {
+                  q = Number(b.dataset.q);
+                  render();
+                }),
+            );
+          }
+          document.getElementById("qprev").onclick = () => {
+            if (q > 0) q--;
+            render();
+          };
+          document.getElementById("qnext").onclick = () => {
+            if (q < questions.length - 1) q++;
+            render();
+          };
+          document.getElementById("quizreset").onclick = () => {
+            answers.fill(null);
+            q = 0;
+            render();
+          };
+          render();
+        },
+      );
+
+      const stories = [
+        "",
+        "Maya and Leo are making a campus events app with two friends. They planned to review each change. Did they actually do it? We need a way to look back at their actions.",
+        "A student reports that the campus app will not let them sign in. Maya fixes the problem, but Leo still needs to try it before the team can call it finished.",
+        "Before building a feature that adds guest counts from two events, Maya writes down an example. If two guests join one event and three join another, the total should be five. That expectation becomes a test.",
+        "Imagine looking at many teams from another class instead of just Maya and Leo. Can you tell whether they usually wrote tests first from the things they saved?",
+        "Maya wants to add a login screen without breaking the shared app. She works in her own branch, then asks Leo to look at the changes.",
+        "Leo notices a problem in Maya’s login screen. What happens next depends on whether the change is ready or needs another round of work.",
+        "Imagine reading thousands of notes from student developers. Some explain a change clearly; others just say “fixed.” AI helps sort these notes into categories.",
+        "Now leave our fictional app for a moment. These numbers are from the real capstone study, not from Maya and Leo.",
+        "Think of each event as a footprint. When Maya saves work and Leo reviews it, the move from saving to reviewing is one transition.",
+        "Imagine laying all 22 team maps on a table. The arrows tell you something, but there are too many of them to compare comfortably.",
+        "The researcher wants a smaller set of numbers to compare. A filter works a little like a sieve, keeping only the values that stand out under the chosen rule.",
+        "Imagine sorting team records into piles based on how similar their numbers are. The computer does this without being told which teams are good or bad.",
+        "Here are the three groups the researchers actually found. Think of each one as a collection of habits, not a grade or a personality label.",
+        "If Maya’s team produces lots of code but nobody explains their changes, their friends may still have a difficult time working together.",
+        "You have followed the story from a bug report to the research results. Try remembering the big ideas before looking back.",
+      ];
+      const captions = [
+        "Four people. One shared project.",
+        "The trail of recorded actions.",
+        "A fix still needs checking.",
+        "An expectation comes first.",
+        "A record of what got saved.",
+        "A little space to work.",
+        "Review, revise, repeat.",
+        "Useful notes make a difference.",
+        "A whole class leaves a trail.",
+        "Count each move.",
+        "Too many tangled paths.",
+        "Keep a smaller set.",
+        "Find groups in the numbers.",
+        "Three collections of habits.",
+        "Good work is shared work.",
+        "Make the ideas your own.",
+      ];
+      const paper = (x, y, w, h, rot = 0, lines = 3) =>
+        `<g transform="translate(${x} ${y}) rotate(${rot})"><rect class="shadow" x="5" y="7" width="${w}" height="${h}" rx="3"/><rect class="paper" width="${w}" height="${h}" rx="3"/>${Array.from({ length: lines }, (_, j) => `<path class="soft" d="M12 ${18 + j * 12} h${w - 24 - (j === lines - 1 ? 12 : 0)}"/>`).join("")}</g>`;
+      const person = (x, y, c, flip = 1) =>
+        `<g transform="translate(${x} ${y}) scale(${flip} 1)"><path class="${c}" d="M-35 83 Q-37 43 -13 34 L13 34 Q38 44 35 83Z"/><path d="M-10 28 v12 q10 12 20 0 V28" fill="#dba782" stroke="#704c39" stroke-width="2"/><ellipse cx="0" cy="7" rx="23" ry="27" fill="#e4b28f" stroke="#704c39" stroke-width="2"/><path d="M-22 8 Q-32 -16 -10 -22 Q7 -35 23 -13 Q29 -3 21 11 L17 -5 Q5 1 -13 -8 L-18 10Z" fill="#343b32"/><path class="hand" d="M-9 10 h1 M9 10 h1 M-5 21 q5 4 10 0"/><path class="hand" d="M-24 57 L-10 75 19 77"/></g>`;
+      const laptop = (x, y, sc = 1) =>
+        `<g transform="translate(${x} ${y}) scale(${sc})"><path class="blue" d="M0 0 H77 L69 49 H8Z"/><path class="paper" d="M8 49 H69 L86 55 H-6Z"/><path class="hand" d="M31 17 l-7 6 7 6 M46 17 l7 6 -7 6"/></g>`;
+      function art(i) {
+        let inner = "";
+        if (i === 0 || i === 14) {
+          inner = `<ellipse class="shadow" cx="170" cy="177" rx="140" ry="13"/>${person(75, 70, "gold")}${person(265, 73, "blue", -1)}${person(139, 46, "green")}${person(205, 43, "rust", -1)}<path class="paper" d="M24 145 Q170 130 316 145 L308 166 Q170 185 32 166Z"/>${laptop(100, 110, 0.88)}${laptop(186, 114, 0.77)}<path class="hand" d="M46 95 q-24 -11 -20 -36 M289 92 q25 -15 19 -35"/><path class="soft" d="M21 43 l-9 -7 M27 32 l-3 -10 M315 45 l9 -8"/><g transform="translate(151 3) rotate(-5)"><path class="paper" d="M0 0 h39 q7 0 7 7 v18 h-16 l-9 9 v-9 H0Z"/><path class="hand" d="M10 13 h3 M22 13 h3 M34 13 h2"/></g>`;
+        } else if (i === 1) {
+          inner = `<path class="soft" stroke-dasharray="4 8" d="M32 155 Q54 47 151 96 T304 38"/>${[0, 1, 2, 3, 4].map((n) => `<g transform="translate(${45 + n * 54} ${n % 2 ? 72 : 127}) rotate(${n % 2 ? 25 : -25})"><ellipse class="green" rx="10" ry="20"/><ellipse class="green" cx="4" cy="-23" rx="8" ry="5"/></g>`).join("")}<circle class="paper" cx="215" cy="95" r="40"/><circle class="blue" cx="215" cy="95" r="29" opacity=".75"/><path class="hand" style="stroke-width:9" d="M245 126 l39 38"/>`;
+        } else if (i === 2) {
+          inner = `${paper(47, 36, 110, 130, -10, 5)}<g transform="translate(182 50)"><ellipse class="rust" cx="38" cy="56" rx="29" ry="37"/><circle class="rust" cx="38" cy="18" r="17"/><path class="hand" d="M38 37 v54 M9 38 l-19 -16 M8 57 h-22 M11 77 l-17 17 M67 38 l19 -16 M68 57 h22 M65 77 l17 17 M29 5 l-8 -12 M47 5 l8 -12"/></g><circle class="green" cx="269" cy="146" r="24"/><path class="hand" d="M257 146 l9 9 16 -19"/>`;
+        } else if (i === 3) {
+          inner = `${paper(31, 37, 115, 120, -8, 0)}<text x="51" y="74" font-size="19" fill="#41483b" transform="rotate(-8 51 74)">2 + 3 = 5?</text><path class="hand" d="M64 98 l14 14 M78 98 l-14 14" stroke="#a04b3e"/><path class="hand" d="M144 92 q28 -25 51 0 m-9 -12 9 12 -14 5"/>${paper(201, 37, 104, 120, 7, 0)}<text x="217" y="80" font-size="19" fill="#41483b">5!</text><circle class="green" cx="253" cy="113" r="22"/><path class="hand" d="M242 113 l8 8 13 -15"/>`;
+        } else if (i === 4 || i === 8) {
+          inner = `${paper(32, 43, 110, 125, -9, 5)}${paper(89, 26, 108, 132, 4, 5)}${paper(151, 49, 103, 117, -4, 5)}<g transform="translate(214 63)"><rect class="paper" width="91" height="99" rx="4"/><path class="soft" d="M15 15 H76 M15 83 H76"/><rect class="green" x="18" y="28" width="14" height="55"/><rect class="gold" x="40" y="50" width="14" height="33"/><rect class="blue" x="62" y="67" width="14" height="16"/></g>`;
+        } else if (i === 5 || i === 6) {
+          inner = `<path class="hand" style="stroke-width:4" d="M33 120 H307 M90 120 Q111 120 111 82 V61 Q111 43 134 43 H228 Q251 43 251 66 V92 Q251 120 273 120"/>${[33, 90, 176, 273, 307].map((x, j) => `<circle class="${j === 3 ? "green" : "paper"}" cx="${x}" cy="120" r="10"/>`).join("")}<circle class="gold" cx="145" cy="43" r="11"/><circle class="gold" cx="202" cy="43" r="11"/>${paper(147, 66, 46, 48, 10, 2)}<text class="tiny" x="31" y="150">shared code</text><text class="tiny" x="143" y="25">your branch</text>`;
+        } else if (i === 7) {
+          inner = `${paper(30, 35, 118, 108, -9, 4)}${paper(175, 35, 120, 109, 9, 4)}<circle class="green" cx="259" cy="139" r="20"/><path class="hand" d="M249 139 l7 8 13 -14"/><circle class="rust" cx="85" cy="143" r="20"/><path class="hand" d="M78 136 l14 14 M92 136 l-14 14"/><path class="hand" d="M144 75 q18 -25 34 1"/>`;
+        } else if (i === 9) {
+          inner = `<g transform="translate(38 28)">${Array.from({ length: 9 }, (_, k) => `<rect class="${[1, 4, 7].includes(k) ? "green" : "paper"}" x="${(k % 3) * 36}" y="${Math.floor(k / 3) * 36}" width="32" height="32" rx="3"/><text class="tiny" text-anchor="middle" x="${(k % 3) * 36 + 16}" y="${Math.floor(k / 3) * 36 + 20}">${[0, 2, 0, 0, 1, 0, 0, 1, 0][k]}</text>`).join("")}</g><path class="hand" d="M160 81 h35 m-10 -8 10 8 -10 8"/><circle class="gold" cx="233" cy="52" r="17"/><circle class="green" cx="286" cy="111" r="17"/><circle class="blue" cx="213" cy="151" r="17"/><path class="hand" d="M248 65 l25 28 M270 124 l-40 20"/>`;
+        } else if (i === 10) {
+          inner = `${Array.from({ length: 24 }, (_, k) => `<path class="soft" d="M${32 + (k % 6) * 54} ${32 + Math.floor((k % 12) / 6) * 118} Q${(k * 87) % 320} ${(k * 43) % 180} ${32 + ((k * 5) % 6) * 54} ${k % 2 ? 150 : 32}"/>`).join("")}${Array.from({ length: 12 }, (_, k) => `<circle class="${k % 3 === 0 ? "rust" : "blue"}" cx="${32 + (k % 6) * 54}" cy="${k < 6 ? 32 : 150}" r="11"/>`).join("")}<path class="hand" d="M159 60 q-30 30 0 50 q35 15 50 -10 q10 -30 -30 -35 q-50 -5 -40 45"/>`;
+        } else if (i === 11) {
+          inner = `<path class="paper" d="M61 58 H280 L206 110 V143 H133 V110Z"/>${Array.from({ length: 22 }, (_, k) => `<circle class="${k % 5 === 0 ? "green" : "gold"}" cx="${74 + (k % 11) * 19}" cy="${18 + Math.floor(k / 11) * 17}" r="5"/>`).join("")}<path class="soft" d="M90 74 H250 M112 89 H228 M135 104 H205"/>${[140, 157, 174, 191].map((x) => `<circle class="green" cx="${x}" cy="166" r="6"/>`).join("")}`;
+        } else if (i === 12 || i === 13) {
+          inner = `${[
+            [76, 61, "gold"],
+            [223, 60, "blue"],
+            [167, 143, "green"],
+          ]
+            .map(
+              ([x, y, c], k) =>
+                `<ellipse cx="${x}" cy="${y}" rx="54" ry="35" fill="none" stroke="#a99979" stroke-dasharray="4 5"/>${Array.from({ length: k === 1 ? 7 : 4 }, (_, j) => `<circle class="${c}" cx="${x - 25 + (j % 4) * 16}" cy="${y - 9 + Math.floor(j / 4) * 18 + (j % 2) * 11}" r="6"/>`).join("")}`,
+            )
+            .join("")}<path class="soft" d="M123 78 l24 33 M204 92 l-16 18"/>`;
+        } else {
+          inner = `${paper(81, 24, 175, 140, -5, 5)}<g transform="translate(246 59) rotate(30)"><path class="gold" d="M0 0 h13 v85 l-6.5 14 L0 85Z"/><path class="hand" d="M0 11 h13 M0 85 h13"/></g><circle class="green" cx="85" cy="135" r="25"/><path class="hand" d="M72 136 l10 10 18 -23"/>`;
+        }
+        return `<figure class="art"><svg viewBox="0 0 340 195" role="img" aria-label="${captions[i]}"><ellipse cx="170" cy="99" rx="151" ry="82" fill="#e9dfc9" opacity=".52"/>${inner}</svg><figcaption>${captions[i]}</figcaption></figure>`;
+      }
+      // A genuine small k means walkthrough using fictional points.
+      const oldInit = slides[12].init;
+      slides[12].body += `<div class="interactive exercise"><span class="tag">Play with a tiny invented dataset</span><h3>How does the computer make groups?</h3><p>Each circle is a fictional team. The computer places two centers, assigns each team to its nearest center, then moves the centers to the average of their assigned teams.</p><svg id="kmplot" viewBox="0 0 430 185" role="img" aria-label="Example of teams grouped by two numerical features"></svg><p class="kmtext" id="kmtext" aria-live="polite"></p><div class="controls"><button class="primary" id="kmnext">Assign teams</button><button id="kmreset">Start over</button></div><p class="mini">The real study used 14 numbers per team, not these two invented features.</p></div>`;
+      slides[12].init = () => {
+        oldInit();
+        const pts = [
+          [66, 132],
+          [100, 119],
+          [92, 143],
+          [121, 102],
+          [273, 62],
+          [304, 45],
+          [325, 74],
+          [289, 88],
+        ];
+        let centers = [
+            [90, 42],
+            [181, 139],
+          ],
+          groups = [],
+          stage = 0;
+        const cols = ["#b88037", "#4e8166"];
+        function assign() {
+          groups = pts.map((p) => {
+            let d = centers.map((c) => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2);
+            return d[0] <= d[1] ? 0 : 1;
+          });
+        }
+        function move() {
+          centers = centers.map((c, j) => {
+            let p = pts.filter((_, k) => groups[k] === j);
+            return p.length
+              ? [
+                  p.reduce((a, x) => a + x[0], 0) / p.length,
+                  p.reduce((a, x) => a + x[1], 0) / p.length,
+                ]
+              : c;
+          });
+        }
+        function render() {
+          document.getElementById("kmplot").innerHTML =
+            `<path d="M32 10 V157 H412" stroke="#9c917a" fill="none"/><text x="220" y="178" font-size="11" text-anchor="middle" fill="#625e4e">More commits →</text><text x="11" y="83" transform="rotate(-90 11 83)" font-size="11" text-anchor="middle" fill="#625e4e">More reviews →</text>${pts.map((p, j) => `<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="${stage ? cols[groups[j]] : "#e0d4be"}" stroke="#635d4d"/>`).join("")}${centers.map((p, j) => `<path d="M${p[0] - 9} ${p[1]} h18 M${p[0]} ${p[1] - 9} v18" stroke="${cols[j]}" stroke-width="4" stroke-linecap="round"/>`).join("")}`;
+          document.getElementById("kmtext").textContent = [
+            "The plus signs are starting centers. No teams are assigned yet.",
+            "Each circle takes the color of its nearest center.",
+            "The centers move to the average position of their assigned teams.",
+            "The teams are assigned again using the new centers.",
+            "The centers settle near their groups. Repeating this process is the core idea of k means.",
+          ][stage];
+          document.getElementById("kmnext").textContent = [
+            "Assign teams",
+            "Move centers",
+            "Assign again",
+            "Move centers again",
+            "Finished",
+          ][stage];
+          document.getElementById("kmnext").disabled = stage === 4;
+        }
+        document.getElementById("kmnext").onclick = () => {
+          if (stage >= 4) return;
+          stage++;
+          if (stage % 2) assign();
+          else move();
+          render();
+        };
+        document.getElementById("kmreset").onclick = () => {
+          centers = [
+            [90, 42],
+            [181, 139],
+          ];
+          groups = [];
+          stage = 0;
+          render();
+        };
+        render();
+      };
+
+      let current = 0;
+      const visited = new Set();
+      const nav = document.getElementById("nav"),
+        slide = document.getElementById("slide");
+      function go(i) {
+        if (i < 0 || i >= slides.length) return;
+        current = i;
+        visited.add(i);
+        const s = slides[i];
+        slide.style.animation = "none";
+        void slide.offsetWidth;
+        slide.style.animation = "";
+        slide.classList.toggle("cover", i === 0);
+        slide.innerHTML = `<header class="lessonhead"><div><div class="eyebrow">${s.section}</div><${i === 0 ? "h1" : "h2"} tabindex="-1" id="slideheading">${s.title}</${i === 0 ? "h1" : "h2"}><p class="lead">${s.lead}</p></div>${art(i)}</header>${stories[i] ? `<div class="storyline"><span class="stamp">✳</span><div><strong>${[8, 13].includes(i) ? "Back to the real study" : "Picture this"}</strong>${stories[i]}</div></div>` : ""}${s.body}`;
+        if (s.init) s.init();
+        nav.innerHTML = slides
+          .map(
+            (x, n) =>
+              `${n === 0 || x.section !== slides[n - 1].section ? `<div class="navchapter">${x.section.split(" / ")[1]}</div>` : ""}<button data-slide="${n}" class="${n === i ? "active" : ""}" ${n === i ? 'aria-current="step"' : ""}><span class="num">${String(n + 1).padStart(2, "0")}</span><span>${x.name}</span>${visited.has(n) && n !== i ? '<span class="done">✓</span>' : ""}</button>`,
+          )
+          .join("");
+        nav.querySelectorAll("button").forEach(
+          (b) =>
+            (b.onclick = () => {
+              go(Number(b.dataset.slide));
+              document.getElementById("sidebar").classList.remove("open");
+              document
+                .getElementById("menu")
+                .setAttribute("aria-expanded", "false");
+              document
+                .getElementById("slideheading")
+                .focus({ preventScroll: true });
+            }),
+        );
+        document.getElementById("counter").textContent =
+          `${i + 1} / ${slides.length}`;
+        const pct = Math.round(((i + 1) / slides.length) * 100);
+        document.getElementById("progress").setAttribute("aria-valuenow", pct);
+        document.querySelector("#progress span").style.width = pct + "%";
+        document.getElementById("prev").disabled = i === 0;
+        document.getElementById("next").textContent =
+          i === slides.length - 1 ? "↻ Start again" : "Next →";
+        window.scrollTo(0, 0);
+      }
+      document.getElementById("prev").onclick = () => go(current - 1);
+      document.getElementById("next").onclick = () =>
+        go(current === slides.length - 1 ? 0 : current + 1);
+      document.getElementById("menu").onclick = () => {
+        const open = document
+          .getElementById("sidebar")
+          .classList.toggle("open");
+        document
+          .getElementById("menu")
+          .setAttribute("aria-expanded", String(open));
+      };
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)
+        )
+          return;
+        if (e.key === "ArrowRight" && current < slides.length - 1) {
+          e.preventDefault();
+          go(current + 1);
+        }
+        if (e.key === "ArrowLeft" && current > 0) {
+          e.preventDefault();
+          go(current - 1);
+        }
+      });
+      go(0);
+    </script>
+  </body>
+</html>
